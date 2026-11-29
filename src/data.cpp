@@ -1,7 +1,10 @@
 #include "data.hpp"
 
+#include <cerrno>
+#include <cctype>
 #include <charconv>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <geodesic.h>
 #include <numbers>
@@ -19,10 +22,29 @@ const geod_geodesic& wgs84() {
     return model;
 }
 
-template<class T> T number(std::string_view value) {
-    T result{};
+Millis timestamp(std::string_view value) {
+    Millis result{};
     const auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), result);
     if (error != std::errc{} || end != value.data() + value.size()) {
+        throw std::runtime_error("GPS CSV에 유효하지 않은 숫자가 있습니다");
+    }
+    return result;
+}
+
+double coordinate(std::string_view value) {
+    if (value.empty() || value.front() == '+' ||
+        std::isspace(static_cast<unsigned char>(value.front())) ||
+        value.find_first_of("xX") != std::string_view::npos) {
+        throw std::runtime_error("GPS CSV에 유효하지 않은 숫자가 있습니다");
+    }
+    const std::string text(value);
+    const char* const begin = text.c_str();
+    char* end = nullptr;
+    errno = 0;
+    const double result = std::strtod(begin, &end);
+    // strtod can report ERANGE for a representable subnormal value.
+    if (end != begin + text.size() ||
+        (errno == ERANGE && (result == 0 || !std::isfinite(result)))) {
         throw std::runtime_error("GPS CSV에 유효하지 않은 숫자가 있습니다");
     }
     return result;
@@ -115,12 +137,12 @@ std::vector<Sample> readGps(const fs::path& file) {
     while (std::getline(source, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         std::string_view row(line);
-        const auto time = number<Millis>(field(row));
-        const auto lat = number<double>(field(row));
+        const auto time = timestamp(field(row));
+        const auto lat = coordinate(field(row));
         if (time < 0 || (!samples.empty() && time <= samples.back().time)) {
             throw std::runtime_error("GPS CSV의 시각은 중복 없이 증가해야 합니다");
         }
-        samples.push_back({time, geo(lat, number<double>(row))});
+        samples.push_back({time, geo(lat, coordinate(row))});
     }
     if (source.bad() || samples.empty()) throw std::runtime_error("GPS CSV에 읽을 프레임이 없습니다");
     return samples;

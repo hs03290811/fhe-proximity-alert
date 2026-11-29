@@ -4,6 +4,7 @@
 #include <array>
 #include <cerrno>
 #include <cstring>
+#include <fcntl.h>
 #include <stdexcept>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -19,6 +20,21 @@ constexpr std::size_t maxFrameCiphertext = 1024 * 1024;
 
 std::runtime_error socketError(const char* operation) {
     return std::runtime_error(std::string(operation) + ": " + std::strerror(errno));
+}
+
+int closeOnExec(int socket) {
+    if (::fcntl(socket, F_SETFD, FD_CLOEXEC) < 0) {
+        const auto error = socketError("소켓 close-on-exec 설정 실패");
+        ::close(socket);
+        throw error;
+    }
+    return socket;
+}
+
+int unixSocket() {
+    const int socket = ::socket(AF_UNIX, SOCK_STREAM, 0);
+    if (socket < 0) throw socketError("소켓 생성 실패");
+    return closeOnExec(socket);
 }
 
 sockaddr_un address(const fs::path& path) {
@@ -73,8 +89,7 @@ Channel& Channel::operator=(Channel&& other) noexcept {
 
 Channel Channel::connect(const fs::path& path) {
     const auto target = address(path);
-    const int socket = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
-    if (socket < 0) throw socketError("소켓 생성 실패");
+    const int socket = unixSocket();
     Channel channel(socket);
     if (::connect(socket, reinterpret_cast<const sockaddr*>(&target), sizeof(target)) < 0) {
         throw socketError("피해자 노드에 연결할 수 없습니다");
@@ -113,8 +128,7 @@ Packet Channel::receive() const {
 
 Listener::Listener(const fs::path& path) : path_(path), socket_(-1) {
     const auto target = address(path);
-    socket_ = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
-    if (socket_ < 0) throw socketError("소켓 생성 실패");
+    socket_ = unixSocket();
     const auto formerMask = ::umask(0077);
     const int result = ::bind(socket_, reinterpret_cast<const sockaddr*>(&target), sizeof(target));
     ::umask(formerMask);
@@ -139,9 +153,9 @@ Listener::~Listener() {
 Channel Listener::accept() const {
     int peer;
     do {
-        peer = ::accept4(socket_, nullptr, nullptr, SOCK_CLOEXEC);
+        peer = ::accept(socket_, nullptr, nullptr);
     } while (peer < 0 && errno == EINTR);
     if (peer < 0) throw socketError("피해자 노드 연결 수신 실패");
-    return Channel(peer);
+    return Channel(closeOnExec(peer));
 }
 }

@@ -9,7 +9,6 @@
 #include <thread>
 
 using namespace proximity;
-using Clock = std::chrono::steady_clock;
 
 namespace {
 struct Scenario {
@@ -45,7 +44,16 @@ public:
         : root_(root), socket_(std::move(socket)), catalog_(readJson(root / "index.json")) {
         if (!catalog_.is_array() || catalog_.empty()) throw std::runtime_error("시나리오 목록이 비어 있습니다");
         scenario_ = scenarioFrom(root_, catalog_.front().at("id").get<std::string>());
-        worker_ = std::jthread([this](std::stop_token stop) { run(stop); });
+        worker_ = std::thread([this] { run(); });
+    }
+
+    ~Playback() {
+        {
+            const std::lock_guard lock(mutex_);
+            stopping_ = true;
+        }
+        condition_.notify_all();
+        worker_.join();
     }
 
     const Json& catalog() const { return catalog_; }
@@ -104,12 +112,13 @@ private:
                 {"frame", last_}, {"events", events_}, {"error", error_}};
     }
 
-    void run(std::stop_token stop) {
+    void run() {
         std::optional<Evaluator> evaluator;
         std::uint64_t openedRun{};
         std::unique_lock lock(mutex_);
-        while (condition_.wait(lock, stop, [this] { return phase_ == "playing"; })) {
-            if (stop.stop_requested()) break;
+        while (true) {
+            condition_.wait(lock, [this] { return stopping_ || phase_ == "playing"; });
+            if (stopping_) break;
             const auto run = runId_;
             const auto sample = scenario_.frames.at(next_);
             const auto count = scenario_.frames.size();
@@ -157,8 +166,8 @@ private:
             last_["started_at_ms"] = startedAt;
             previousInside_ = inside;
             if (++next_ == count) phase_ = "ended";
-            condition_.wait_until(lock, stop, Clock::now() + std::chrono::milliseconds(400),
-                                  [this, run] { return run != runId_ || phase_ != "playing"; });
+            condition_.wait_for(lock, std::chrono::milliseconds(400),
+                                [this, run] { return stopping_ || run != runId_ || phase_ != "playing"; });
         }
     }
 
@@ -166,7 +175,8 @@ private:
     Json catalog_;
     Scenario scenario_;
     mutable std::mutex mutex_;
-    std::condition_variable_any condition_;
+    std::condition_variable condition_;
+    bool stopping_{false};
     std::uint64_t runId_{1};
     std::size_t next_{};
     std::string phase_{"ready"}, error_;
@@ -174,7 +184,7 @@ private:
     bool previousInside_{};
     Json events_ = Json::array();
     Json last_;
-    std::jthread worker_;
+    std::thread worker_;
 };
 
 void jsonResponse(httplib::Response& response, const Json& data, int status = 200) {

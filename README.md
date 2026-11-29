@@ -4,7 +4,7 @@
 
 ## 빌드 및 실행
 
-Linux, C++20 컴파일러(GCC 11 이상), CMake 3.24 이상, Git이 필요합니다. 첫 빌드에서 CMake가 OpenFHE 1.6.1과 의존성을 내려받습니다. OpenFHE STD128 평가 키가 크므로 시연 PC에는 메모리 8GB 이상을 권장합니다.
+Linux 또는 macOS에서 C++20 컴파일러(Linux는 GCC 11 이상, macOS는 Xcode Command Line Tools의 Apple Clang), CMake 3.24 이상, Git이 필요합니다. 첫 빌드에서 CMake가 OpenFHE 1.6.1과 의존성을 내려받습니다. OpenFHE STD128 평가 키가 크므로 시연 PC에는 메모리 8GB 이상을 권장합니다.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
