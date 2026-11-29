@@ -1,7 +1,9 @@
 #include "evaluation.hpp"
 
+#include <array>
 #include <charconv>
 #include <chrono>
+#include <cmath>
 #include <condition_variable>
 #include <httplib.h>
 #include <iostream>
@@ -30,11 +32,30 @@ Scenario scenarioFrom(const fs::path& root, const std::string& id) {
         manifest.at("frames").get<std::size_t>() != frames.size() || manifest.at("id") != id) {
         throw std::runtime_error("시나리오와 가해자 GPS 파일의 시간 규격이 다릅니다");
     }
+    std::array bounds{origin.lon, origin.lat, origin.lon, origin.lat};
+    const auto extendBounds = [&](Geo position) {
+        const double lon = origin.lon + std::remainder(position.lon - origin.lon, 360.0);
+        bounds[0] = std::min(bounds[0], lon);
+        bounds[1] = std::min(bounds[1], position.lat);
+        bounds[2] = std::max(bounds[2], lon);
+        bounds[3] = std::max(bounds[3], position.lat);
+    };
     for (std::size_t index = 0; index < frames.size(); ++index) {
         if (frames[index].time != static_cast<Millis>(index) * interval) {
             throw std::runtime_error("가해자 GPS 파일에 누락된 시각이 있습니다");
         }
+        extendBounds(frames[index].position);
     }
+    if (manifest.contains("road")) {
+        auto route = Json::array();
+        for (const auto& point : manifest.at("road")) {
+            const auto position = unproject(origin, pointFromJson(point));
+            extendBounds(position);
+            route.push_back(geoJson(position));
+        }
+        manifest["map_route"] = std::move(route);
+    }
+    manifest["map_bounds"] = bounds;
     return {std::move(manifest), origin, std::move(frames)};
 }
 
@@ -216,7 +237,8 @@ int main(int argc, char** argv) {
         httplib::Server server;
         server.set_payload_max_length(8 * 1024);
         server.set_default_headers({{"Cache-Control", "no-store"}, {"X-Content-Type-Options", "nosniff"},
-                                    {"Content-Security-Policy", "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"}});
+                                    {"Content-Security-Policy", "default-src 'self'; img-src 'self' https://tile.openstreetmap.org; "
+                                                                "object-src 'none'; frame-ancestors 'none'; base-uri 'none'"}});
         server.set_pre_routing_handler([&](const httplib::Request& request, httplib::Response& response) {
             if (request.get_header_value("Host") != host) {
                 jsonResponse(response, {{"error", "127.0.0.1 주소로 접속하세요"}}, 403);

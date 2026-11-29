@@ -81,8 +81,19 @@ progress::-webkit-progress-value { background: var(--primary); }
 .map-key span, .radius-key span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .offender-dot, .victim-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--offender); }
 .victim-dot { background: var(--victim); }
-.map { height: clamp(310px, 44vw, 480px); position: relative; background: #e9f0f6; border-block: 1px solid var(--line); }
-canvas { display: block; width: 100%; height: 100%; }
+.map {
+  height: clamp(310px, 44vw, 480px); position: relative; overflow: hidden; border-block: 1px solid var(--line);
+  background-color: #eaf2f8;
+  background-image: linear-gradient(#d9e7f0 1px, transparent 1px), linear-gradient(90deg, #d9e7f0 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.map-tiles, #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-tiles img { position: absolute; display: block; }
+.map-attribution, .map-background-status {
+  position: absolute; right: 0; padding: 2px 6px; background: #fffffff2; color: #253e54; font-size: 10px;
+}
+.map-attribution { bottom: 0; }
+.map-background-status { bottom: 20px; }
 .map-overlay, .map-wait { position: absolute; font-size: 12px; border: 1px solid #d5e2ec; background: #f9fcff; color: #425d75; border-radius: 6px; }
 .map-overlay { top: 14px; right: 14px; padding: 6px 9px; }
 .compass { color: var(--primary); margin-right: 3px; font-weight: 700; }

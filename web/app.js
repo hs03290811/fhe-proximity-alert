@@ -2,6 +2,11 @@
 
 const byId = (id) => document.getElementById(id);
 const canvas = byId('map');
+const tileLayer = byId('map-tiles');
+const tileSize = 256;
+const mercatorLimit = 85.05112878;
+const earthCircumference = 2 * Math.PI * 6378137;
+let tileViewport = '';
 let state = null;
 let busy = false;
 let generation = 0;
@@ -52,81 +57,148 @@ function appendEvents(events) {
   list.replaceChildren(...items);
 }
 
+function mercator(lon, lat, aroundLon) {
+  const offset = ((lon - aroundLon + 540) % 360) - 180;
+  const radians = Math.max(-mercatorLimit, Math.min(mercatorLimit, lat)) * Math.PI / 180;
+  return [(aroundLon + offset + 180) / 360, (1 - Math.asinh(Math.tan(radians)) / Math.PI) / 2];
+}
+
+function geographicView(bounds, width, height) {
+  if (!bounds || bounds[1] <= -mercatorLimit || bounds[3] >= mercatorLimit) return null;
+  const [west, south, east, north] = bounds;
+  const midLon = (west + east) / 2;
+  const midLat = (south + north) / 2;
+  const [minX, minY] = mercator(west, north, midLon);
+  const [maxX, maxY] = mercator(east, south, midLon);
+  const groundPerWorld = (lat) => earthCircumference * Math.cos(lat * Math.PI / 180);
+  const margin = 1150 / groundPerWorld(midLat);
+  const pixelsPerWorld = Math.min(width / (maxX - minX + 2 * margin),
+                                  height / (maxY - minY + 2 * margin));
+  const left = (minX + maxX) * pixelsPerWorld / 2 - width / 2;
+  const top = (minY + maxY) * pixelsPerWorld / 2 - height / 2;
+  return {
+    left, top, pixelsPerWorld,
+    point({lon, lat}) {
+      const [x, y] = mercator(lon, lat, midLon);
+      return [x * pixelsPerWorld - left, y * pixelsPerWorld - top];
+    },
+    scale(lat = midLat) { return pixelsPerWorld / groundPerWorld(lat); }
+  };
+}
+
+function updateTiles(view, width, height) {
+  const key = view ? [view.left, view.top, view.pixelsPerWorld, width, height].join(':') : '';
+  if (key === tileViewport) return;
+  tileViewport = key;
+  const status = byId('map-background-status');
+  status.hidden = true;
+  if (!view) {
+    tileLayer.replaceChildren();
+    return;
+  }
+  const zoom = Math.max(0, Math.min(19, Math.round(Math.log2(view.pixelsPerWorld / tileSize))));
+  const tilesPerAxis = 2 ** zoom;
+  const size = view.pixelsPerWorld / tilesPerAxis;
+  const firstX = Math.floor(view.left / size);
+  const lastX = Math.ceil((view.left + width) / size);
+  const firstY = Math.max(0, Math.floor(view.top / size));
+  const lastY = Math.min(tilesPerAxis, Math.ceil((view.top + height) / size));
+  const images = [];
+  for (let y = firstY; y < lastY; y++) {
+    for (let x = firstX; x < lastX; x++) {
+      const image = new Image();
+      const left = Math.round(x * size - view.left);
+      const top = Math.round(y * size - view.top);
+      image.alt = '';
+      image.style.left = left + 'px';
+      image.style.top = top + 'px';
+      image.style.width = Math.round((x + 1) * size - view.left) - left + 'px';
+      image.style.height = Math.round((y + 1) * size - view.top) - top + 'px';
+      image.addEventListener('error', () => {
+        if (tileViewport !== key || !image.isConnected) return;
+        image.hidden = true;
+        status.hidden = false;
+      }, {once: true});
+      const wrappedX = ((x % tilesPerAxis) + tilesPerAxis) % tilesPerAxis;
+      image.src = `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png`;
+      images.push(image);
+    }
+  }
+  tileLayer.replaceChildren(...images);
+}
+
+function localView(road, frame, width, height) {
+  const points = [[0, 0], ...road];
+  if (frame?.offender) points.push([frame.offender.east, frame.offender.north]);
+  if (frame?.victim) points.push([frame.victim.east, frame.victim.north]);
+  const [west, south, east, north] = points.reduce(([west, south, east, north], [x, y]) =>
+    [Math.min(west, x), Math.min(south, y), Math.max(east, x), Math.max(north, y)], [0, 0, 0, 0]);
+  const scale = Math.min(width / (east - west + 2300), height / (north - south + 2300));
+  return {
+    point({east: x, north: y}) {
+      return [width / 2 + (x - (west + east) / 2) * scale,
+              height / 2 - (y - (south + north) / 2) * scale];
+    },
+    scale() { return scale; }
+  };
+}
+
 function drawMap() {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (!width || !height) return;
   const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
+  const pixelWidth = Math.round(width * ratio);
+  const pixelHeight = Math.round(height * ratio);
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
   const ctx = canvas.getContext('2d');
-  ctx.scale(ratio, ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
   const frame = connectionError ? null : state?.frame;
-  const road = state?.scenario?.road || [];
-  const points = [...road];
-  if (frame?.offender) points.push([frame.offender.east, frame.offender.north]);
-  if (frame?.victim) points.push([frame.victim.east, frame.victim.north]);
-  if (!points.length) points.push([0, 0]);
+  const geographic = geographicView(state?.scenario?.map_bounds, width, height);
+  const road = (geographic ? state?.scenario?.map_route : state?.scenario?.road) || [];
+  const view = geographic || localView(road, frame, width, height);
+  // Only fixed scenario bounds determine which tiles leave the browser.
+  updateTiles(geographic, width, height);
 
-  const xs = points.map(([east]) => east);
-  const ys = points.map(([, north]) => north);
-  const centerX = (Math.max(...xs) + Math.min(...xs)) / 2;
-  const centerY = (Math.max(...ys) + Math.min(...ys)) / 2;
-  const scale = Math.min(width / Math.max(2350, Math.max(...xs) - Math.min(...xs) + 660),
-                         height / Math.max(2350, Math.max(...ys) - Math.min(...ys) + 660));
-  const x = (east) => width / 2 + (east - centerX) * scale;
-  const y = (north) => height / 2 - (north - centerY) * scale;
-  const grid = scale < .14 ? 500 : 250;
-
-  ctx.fillStyle = '#eaf2f8';
-  ctx.fillRect(0, 0, width, height);
-  ctx.strokeStyle = '#d9e7f0';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let east = Math.floor((centerX - width / 2 / scale) / grid) * grid; x(east) < width; east += grid) {
-    ctx.moveTo(x(east), 0);
-    ctx.lineTo(x(east), height);
-  }
-  for (let north = Math.floor((centerY - height / 2 / scale) / grid) * grid; y(north) > 0; north += grid) {
-    ctx.moveTo(0, y(north));
-    ctx.lineTo(width, y(north));
-  }
-  ctx.stroke();
   if (road.length > 1) {
-    ctx.setLineDash([]);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    road.forEach(([east, north], index) => {
-      if (index === 0) ctx.moveTo(x(east), y(north));
-      else ctx.lineTo(x(east), y(north));
+    road.forEach(([x, y], index) => {
+      const point = view.point(geographic ? {lon: x, lat: y} : {east: x, north: y});
+      if (index === 0) ctx.moveTo(...point);
+      else ctx.lineTo(...point);
     });
     ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 9;
+    ctx.lineWidth = 7;
     ctx.stroke();
-    ctx.strokeStyle = '#8daec9';
+    ctx.strokeStyle = '#306399';
     ctx.lineWidth = 3;
     ctx.stroke();
   }
 
   if (frame?.offender) {
-    const a = frame.offender;
+    const offender = view.point(frame.offender);
+    const victim = frame.victim && view.point(frame.victim);
+    const scale = view.scale(frame.offender.lat);
     ctx.setLineDash([5, 5]);
-    ctx.lineWidth = 1.25;
-    for (const [radius, stroke, fill] of [[1000, '#6294be', '#2b7ccc0a'], [100, '#b85f55', '#ff604e18']]) {
+    ctx.lineWidth = 2;
+    for (const [radius, stroke, fill] of [[1000, '#315f92', '#2b7ccc19'], [100, '#a82336', '#ff604e38']]) {
       ctx.beginPath();
-      ctx.arc(x(a.east), y(a.north), radius * scale, 0, 2 * Math.PI);
+      ctx.arc(...offender, radius * scale, 0, 2 * Math.PI);
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.strokeStyle = stroke;
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    if (frame.victim) {
-      ctx.strokeStyle = frame.urgent ? '#a82336' : '#7894a9';
+    if (victim) {
+      ctx.strokeStyle = frame.urgent ? '#a82336' : '#315f92';
       ctx.beginPath();
-      ctx.moveTo(x(a.east), y(a.north));
-      ctx.lineTo(x(frame.victim.east), y(frame.victim.north));
+      ctx.moveTo(...offender);
+      ctx.lineTo(...victim);
       ctx.stroke();
     }
     const point = (item, color, radius) => {
@@ -134,21 +206,25 @@ function drawMap() {
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x(item.east), y(item.north), radius, 0, 2 * Math.PI);
+      ctx.arc(...item, radius, 0, 2 * Math.PI);
       ctx.fill();
       ctx.stroke();
     };
-    if (frame.victim) point(frame.victim, '#18836f', 10);
-    point(a, '#e17a24', 6.5);
+    if (victim) point(victim, '#18836f', 10);
+    point(offender, '#e17a24', 6.5);
   }
 
+  const scale = view.scale();
   const scaleDistance = scale > .21 ? 250 : 500;
+  const scaleWidth = scaleDistance * scale;
+  ctx.fillStyle = '#fffffff2';
+  ctx.fillRect(12, height - 43, Math.max(scaleWidth, 42) + 14, 30);
   ctx.fillStyle = '#3c5a71';
-  ctx.font = '12px Geist, sans-serif';
+  ctx.font = '12px sans-serif';
   ctx.fillText(scaleDistance + ' m', 19, height - 26);
-  ctx.fillRect(19, height - 19, scaleDistance * scale, 2);
+  ctx.fillRect(19, height - 19, scaleWidth, 2);
   ctx.fillRect(19, height - 23, 2, 6);
-  ctx.fillRect(19 + scaleDistance * scale, height - 23, 2, 6);
+  ctx.fillRect(19 + scaleWidth, height - 23, 2, 6);
 }
 
 function render() {

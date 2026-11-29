@@ -50,9 +50,12 @@
           <div class="map-key"><span><i class="offender-dot"></i>가해자</span><span><i class="victim-dot"></i>피해자</span></div>
         </div>
         <div class="map">
+          <div id="map-tiles" class="map-tiles" aria-hidden="true"></div>
           <canvas id="map" role="img" aria-label="경보 프레임의 가해자와 공개된 피해자 위치"></canvas>
           <div class="map-overlay"><span class="compass" aria-hidden="true">↑</span> 북쪽</div>
           <div class="map-wait" id="map-wait">시나리오를 재생하면 위치가 표시됩니다.</div>
+          <div id="map-background-status" class="map-background-status" role="status" hidden>배경 지도에 연결할 수 없습니다</div>
+          <a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>
         </div>
         <div class="map-footer">
           <div class="radius-key"><span><i></i>1km 공개 기준</span><span><i></i>100m 긴급 기준</span></div>
