@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+build="${PROXIMITY_BUILD_DIR:-$root/build}"
+data="${PROXIMITY_DATA_DIR:-$root/demo-data}"
+mode="${1:-serve}"
+
+if [[ "$mode" == generate ]]; then
+    exec "$build/proximity_generate" "${2:-$root/scenarios/index.json}" "${3:-$data}"
+fi
+if [[ "$mode" != serve && "$mode" != verify ]]; then
+    printf '%s\n' '사용법: scripts/run {serve [PORT]|verify [SCENARIO] [REPORT.html]|generate [SCENARIOS.json] [OUTPUT_DIR]}' >&2
+    exit 2
+fi
+if [[ ! -f "$data/public/index.json" ]]; then
+    "$build/proximity_generate" "$root/scenarios/index.json" "$data"
+fi
+
+run_dir="$(mktemp -d "${TMPDIR:-/tmp}/proximity.XXXXXXXX")"
+socket="$run_dir/victim.sock"
+victim_pid=
+service_pid=
+cleanup() {
+    if [[ -n "$service_pid" ]]; then kill "$service_pid" 2>/dev/null || true; fi
+    if [[ -n "$victim_pid" ]]; then kill "$victim_pid" 2>/dev/null || true; fi
+    if [[ -n "$service_pid" ]]; then wait "$service_pid" 2>/dev/null || true; fi
+    if [[ -n "$victim_pid" ]]; then wait "$victim_pid" 2>/dev/null || true; fi
+    if [[ -S "$socket" ]]; then unlink "$socket"; fi
+    rmdir "$run_dir"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+"$build/proximity_victim" "$data/private" "$socket" &
+victim_pid=$!
+for ((tries=0; tries<300; tries++)); do
+    if [[ -S "$socket" ]]; then break; fi
+    if ! kill -0 "$victim_pid" 2>/dev/null; then
+        wait "$victim_pid"
+        exit 1
+    fi
+    sleep 0.1
+done
+if [[ ! -S "$socket" ]]; then
+    printf '%s\n' '피해자 노드 준비 시간이 초과되었습니다.' >&2
+    exit 1
+fi
+
+if [[ "$mode" == serve ]]; then
+    "$build/proximity_server" "$data/public" "$socket" "$root/web" "${2:-8080}" &
+else
+    scenario="${2:-demo}"
+    report="${3:-$root/reports/$scenario.html}"
+    mkdir -p -- "$(dirname -- "$report")"
+    "$build/proximity_verify" "$data" "$socket" "$scenario" "$report" "$root/web/verify-template.html" &
+fi
+service_pid=$!
+wait "$service_pid"

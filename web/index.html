@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>근접 경보 관제</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>근접 경보 관제</div>
+      <div class="environment"><span></span>합성 GPS 시연</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="introduction">
+      <div>
+        <h1>시나리오 재생</h1>
+        <p>OpenFHE로 1km 위치 공개를 판정하고, 공개된 위치로 100m 긴급 여부를 확인합니다.</p>
+      </div>
+    </div>
+
+    <section class="playback" aria-label="재생 조작">
+      <div class="scenario-select">
+        <label for="scenario">시나리오</label>
+        <select id="scenario" disabled></select>
+      </div>
+      <div class="actions">
+        <button id="play" class="primary" disabled><span aria-hidden="true">▶</span> 재생</button>
+        <button id="pause" disabled><span aria-hidden="true">Ⅱ</span> 일시정지</button>
+        <button id="restart" disabled><span aria-hidden="true">↺</span> 처음부터</button>
+      </div>
+      <div class="progress">
+        <div><span id="playback-phase">연결 중</span><strong id="progress-text">0 / 0</strong></div>
+        <progress id="progress" value="0" max="1" aria-label="완료 프레임"></progress>
+      </div>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="work-area">
+      <section class="panel map-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>위치 지도</h2>
+            <p id="scenario-description"></p>
+          </div>
+          <div class="map-key"><span><i class="offender-dot"></i>가해자</span><span><i class="victim-dot"></i>피해자</span></div>
+        </div>
+        <div class="map">
+          <canvas id="map" role="img" aria-label="경보 프레임의 가해자와 공개된 피해자 위치"></canvas>
+          <div class="map-overlay"><span class="compass" aria-hidden="true">↑</span> 북쪽</div>
+          <div class="map-wait" id="map-wait">시나리오를 재생하면 위치가 표시됩니다.</div>
+        </div>
+        <div class="map-footer">
+          <div class="radius-key"><span><i></i>1km 공개 기준</span><span><i></i>100m 긴급 기준</span></div>
+          <span id="source"></span>
+        </div>
+      </section>
+
+      <aside class="details">
+        <section class="panel status" id="status" data-stage="ready" aria-label="관제 단계">
+          <span class="status-label"><i></i>관제 상태</span>
+          <h2 id="stage" aria-live="polite">재생 대기</h2>
+          <p id="stage-detail">시나리오를 선택해 재생하세요.</p>
+          <div class="directions" id="directions" hidden>
+            <span>모의 대응</span><strong>경찰 → 피해자</strong><strong>보호관찰관 → 가해자</strong>
+          </div>
+          <div class="metrics">
+            <div><span>완료 프레임 시각</span><strong id="frame-time">—</strong></div>
+            <div><span>관측 격자 거리</span><strong id="distance">—</strong></div>
+          </div>
+        </section>
+        <section class="panel positions" aria-label="관측 좌표">
+          <div class="coordinate">
+            <div><i class="offender-dot"></i><strong>가해자 위치</strong></div>
+            <span id="offender">—</span>
+          </div>
+          <div class="coordinate">
+            <div><i class="victim-dot"></i><strong>피해자 위치</strong></div>
+            <span id="victim">공개 대기</span>
+          </div>
+        </section>
+        <section class="panel timings" aria-label="처리 시간">
+          <div><span>OpenFHE 평가</span><strong id="fhe-time">—</strong></div>
+          <div><span>프레임 처리</span><strong id="process-time">—</strong></div>
+          <div><span>화면 갱신까지</span><strong id="display-time">—</strong></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel event-panel">
+      <div class="panel-heading"><div><h2>경보 타임라인</h2><p>진입, 긴급 전환, 범위 이탈을 기록합니다.</p></div></div>
+      <p class="empty" id="empty-events">아직 기록된 경보가 없습니다.</p>
+      <ol id="events"></ol>
+    </section>
+  </main>
+</body>
+</html>
