@@ -63,7 +63,7 @@ int main(int argc, char** argv) {
         const auto key = context.KeyGen();
         context.BTKeyGen(key);
         Listener listener(argv[2]);
-        std::cerr << "피해자 노드 준비 완료 (OpenFHE BinFHE STD128)\n";
+        std::cerr << "피해자 노드 준비 완료 (" << CryptoProfile << ")\n";
         while (true) {
             auto channel = listener.accept();
             try {

@@ -4,7 +4,7 @@
 
 ## 빌드 및 실행
 
-Linux 또는 macOS에서 C++20 컴파일러(Linux는 GCC 11 이상, macOS는 Xcode Command Line Tools의 Apple Clang), CMake 3.24 이상, Git이 필요합니다. 첫 빌드에서 CMake가 OpenFHE 1.6.1과 의존성을 내려받습니다. OpenFHE STD128 평가 키가 크므로 시연 PC에는 메모리 8GB 이상을 권장합니다.
+Linux 또는 macOS에서 C++20 컴파일러(Linux는 GCC 11 이상, macOS는 Xcode Command Line Tools의 Apple Clang), CMake 3.24 이상, Git이 필요합니다. 첫 빌드에서 CMake가 OpenFHE 1.6.1과 의존성을 내려받습니다. OpenFHE 평가 키가 크므로 시연 PC에는 메모리 8GB 이상을 권장합니다.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -52,7 +52,7 @@ PROXIMITY_DATA_DIR=path/to/generated-data ./scripts/run serve
 
 - 피해자 프로세스는 `private/` GPS 파일과 개인키를 사용합니다. 서버 프로세스는 `public/`의 가해자 GPS와 유닉스 도메인 소켓을 통한 평가 키·프레임 메시지를 사용합니다. `verification/`의 참값은 검증 실행에 필요합니다. 관제 HTTP는 로컬 호스트에 바인딩되며 필요한 웹 파일과 관제 상태를 제공합니다.
 - WGS84 지오데식의 거리와 방위각으로 공통 원점의 2차원 AEQD 평면 좌표를 얻습니다. 1m 최근접 격자를 사용하며 각 축의 유효 범위는 `−4095…4095`입니다. 정수 제곱거리 임계값은 `1,000,000m²`와 `10,000m²`이며 양쪽 모두 등호를 포함합니다.
-- OpenFHE BinFHE STD128 회로는 13비트 좌표 두 쌍을 사용해 제곱거리와 1km 플래그를 계산합니다. 피해자 노드는 실행 ID와 입력 시각에 맞는 플래그만 처리하며 플래그가 1일 때 그 프레임의 위치를 보내고, 0일 때는 좌표 없이 평가 완료를 알립니다. 서버가 같은 프레임의 공개 좌표로 100m 판정을 수행합니다.
+- OpenFHE BinFHE의 `MEDIUM` 프리셋(고전 보안 강도 약 108비트)으로 13비트 좌표 두 쌍을 사용해 제곱거리와 1km 플래그를 계산합니다. 피해자 노드는 실행 ID와 입력 시각에 맞는 플래그만 처리하며 플래그가 1일 때 그 프레임의 위치를 보내고, 0일 때는 좌표 없이 평가 완료를 알립니다. 서버가 같은 프레임의 공개 좌표로 100m 판정을 수행합니다.
 - 관제 이벤트는 기관 대응을 모의 표시합니다. 개인정보 경계의 시연은 정의된 프로토콜을 따르는 프로세스를 전제로 합니다. 파일 접근 권한은 실행하는 OS 계정의 권한으로 관리합니다.
 
 [프로젝트 설계](docs/01-project-design.md) · [개발 명세](docs/02-development-spec.md) · [기능 명세](docs/03-functional-spec.md)

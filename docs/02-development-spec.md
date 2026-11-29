@@ -66,7 +66,7 @@ e[k] = ρ × e[k−1] + σ × sqrt(1 − ρ²) × Z[k]
 - **격자 정수 비교.** OpenFHE BinFHE에서 제곱거리를 고정 길이의 암호화된 비트열로 계산하고, 공개 임계값의 비트열과 비교한다. 상위 비트부터 두 수의 관계를 갱신하는 회로를 Boolean 게이트로 구현할 수 있다. 비트 폭을 정할 때 좌표 차의 부호와 두 제곱의 합이 표현 범위를 넘지 않도록 한다. 등호까지 포함하는 비교를 구현하면 같은 격자 입력에 대해 평문 정수 비교와 일치하는 결과를 목표로 검증할 수 있다. [OpenFHE BinFHE Boolean 게이트 예제](https://github.com/openfheorg/openfhe-development/blob/main/src/binfhe/examples/boolean.cpp)
 - **CKKS와 FHEW 간 방식 전환.** OpenFHE의 `EvalCompareSwitchPrecompute`와 `EvalCompareSchemeSwitching`을 사용해 비교를 수행할 수 있다. 후자는 CKKS 암호문 두 개를 받아 부호 비교 결과를 CKKS 암호문으로 반환하므로 공개 임계값도 입력 형식에 맞추어 암호화한다. 이 후보는 스케일, 비교할 값의 범위와 경계 근처의 수치 오차를 확인해야 한다. [OpenFHE 비교 API](https://openfhe-development.readthedocs.io/en/latest/api/classlbcrypto_1_1CryptoContextImpl.html) · [공식 방식 전환 예제](https://github.com/openfheorg/openfhe-development/blob/main/src/pke/examples/scheme-switching.cpp)
 
-프로토타입은 BinFHE STD128 비트 회로를 사용한다. 좌표는 4095를 더한 13비트 정수로 암호화하며 하위 비트부터 전송한다. 최대 정수 제곱거리는 134,152,200으로 27비트에 담긴다. 1km 암호 비교기와 100m 평문 비교기를 각각 단위 시험한다. 각 비교기에 해당 임계값보다 1 작은 값, 같은 값, 1 큰 값을 넣었을 때 차례로 1, 1, 0을 반환해야 한다.
+프로토타입은 BinFHE `MEDIUM` 프리셋(고전 보안 강도 약 108비트)으로 비트 회로를 평가한다. 좌표는 4095를 더한 13비트 정수로 암호화하며 하위 비트부터 전송한다. 최대 정수 제곱거리는 134,152,200으로 27비트에 담긴다. 1km 암호 비교기와 100m 평문 비교기를 각각 단위 시험한다. 각 비교기에 해당 임계값보다 1 작은 값, 같은 값, 1 큰 값을 넣었을 때 차례로 1, 1, 0을 반환해야 한다.
 
 ## 실험 평가
 

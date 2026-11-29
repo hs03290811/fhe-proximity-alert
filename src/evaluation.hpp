@@ -7,8 +7,8 @@
 
 namespace proximity {
 
-inline constexpr auto CryptoPreset = lbcrypto::STD128;
-inline constexpr auto CryptoProfile = "OpenFHE-1.6.1-BinFHE-STD128";
+inline constexpr auto CryptoPreset = lbcrypto::MEDIUM;
+inline constexpr auto CryptoProfile = "OpenFHE-1.6.1-BinFHE-MEDIUM";
 
 struct Frame {
     Sample offender;
