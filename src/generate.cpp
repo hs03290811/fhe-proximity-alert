@@ -200,8 +200,9 @@ Json generate(const Json& scenario, const fs::path& source, const fs::path& root
     offenderGps.close();
     truth.close();
 
-    const Json index = {{"id", id}, {"title", title}, {"frames", frames},
-                        {"description", scenario.value("description", "")}};
+    Json index = {{"id", id}, {"title", title}, {"frames", frames},
+                  {"description", scenario.value("description", "")}};
+    if (scenario.value("verification", false)) index["verification"] = true;
     auto manifest = index;
     manifest["origin"] = geoJson(origin);
     manifest["sample_ms"] = interval;

@@ -1,88 +1,109 @@
 [
   {
     "id": "demo",
-    "title": "두 단계 접근",
-    "description": "1km 위치 공개, 100m 긴급 진입, 이탈과 재진입을 순서대로 확인합니다.",
-    "origin": [126.9261, 37.5256],
-    "duration_ms": 8000,
+    "title": "강남 도로 접근",
+    "description": "차량이 테헤란로에서 출발해 교차로 앞에서 12초 정차한 뒤, 골목길을 따라 대기 중인 피해자 쪽으로 접근합니다. 이동 중 속도는 약 29km/h입니다.",
+    "origin": [127.035, 37.50875],
+    "duration_ms": 208000,
+    "sample_ms": 8000,
     "victim": {"waypoints_m": [[0, 0]]},
-    "offender": {"samples_m": [[1200, 0], [600, 800], [300, 0], [60, 80], [50, 0], [101, 0], [1200, 0], [60, 80], [1200, 0]]},
-    "source": "경계값을 포함한 합성 좌표"
+    "offender": {
+      "geojson": "gangnam-offender.geojson",
+      "speed_mps": 8,
+      "stops_ms": [[45000, 57000]]
+    },
+    "source": "© OpenStreetMap 기여자 · OSRM 도로 경로 · 합성 이동 시각"
   },
   {
     "id": "outside",
-    "title": "계속 1km 밖",
-    "description": "가해자가 이동하는 동안 피해자 좌표가 비공개로 유지됩니다.",
-    "origin": [126.9261, 37.5256],
-    "duration_ms": 3000,
+    "title": "선릉 일대 통과 · 1km 밖",
+    "description": "차량이 선릉 일대에서 테헤란로 방면으로 이동하는 동안, 대기 중인 피해자와 1km 이상 떨어져 있습니다.",
+    "origin": [127.035, 37.50875],
+    "duration_ms": 128000,
+    "sample_ms": 8000,
     "victim": {"waypoints_m": [[0, 0]]},
-    "offender": {"waypoints_m": [[1500, 300], [1500, -300]], "speed_mps": 200},
-    "source": "합성 경로"
+    "offender": {"geojson": "gangnam-outside.geojson", "speed_mps": 9},
+    "source": "© OpenStreetMap 기여자 · OSRM 도로 경로 · 합성 이동 시각"
   },
   {
     "id": "response-only",
-    "title": "1km 대응만",
-    "description": "1km 안에서 평문 위치가 공개되며 두 사람의 최단거리는 300m입니다.",
-    "origin": [126.9261, 37.5256],
-    "duration_ms": 6000,
+    "title": "언주로 접근 · 1km 대응",
+    "description": "차량이 선릉로에서 언주로로 들어서며 1km 안으로 접근한 뒤 학동로 방면으로 이동합니다. 100m 안으로는 들어오지 않습니다.",
+    "origin": [127.035, 37.50875],
+    "duration_ms": 224000,
+    "sample_ms": 8000,
     "victim": {"waypoints_m": [[0, 0]]},
-    "offender": {"waypoints_m": [[300, 1200], [300, -1200]], "speed_mps": 400},
-    "source": "합성 경로를 짧게 재생하는 시연용 설정"
+    "offender": {"geojson": "gangnam-response.geojson", "speed_mps": 8},
+    "source": "© OpenStreetMap 기여자 · OSRM 도로 경로 · 합성 이동 시각"
   },
   {
     "id": "different-times",
-    "title": "같은 길, 다른 시각",
+    "title": "교차 경로 · 동시각 거리 검증",
     "description": "두 경로가 같은 지점을 통과하지만 동시각 거리는 1km 밖으로 유지됩니다.",
-    "origin": [126.9261, 37.5256],
+    "origin": [127.036, 37.5195],
     "duration_ms": 250000,
     "sample_ms": 25000,
     "victim": {"waypoints_m": [[0, -3300], [0, 450]], "speed_mps": 15},
     "offender": {"waypoints_m": [[-1500, 0], [2250, 0]], "speed_mps": 15},
-    "source": "합성 교차 경로의 축약 표본"
+    "source": "합성 교차 경로의 축약 표본",
+    "verification": true
   },
   {
     "id": "boundaries",
     "title": "두 경계의 정확한 판정",
     "description": "정확한 경계와 그 바로 밖의 점을 비교합니다.",
-    "origin": [126.9261, 37.5256],
+    "origin": [127.034, 37.508],
     "duration_ms": 7000,
     "victim": {"waypoints_m": [[0, 0]]},
     "offender": {"samples_m": [[1001, 0], [600, 800], [1000, 1], [101, 0], [60, 80], [100, 1], [1200, 0], [-60, -80]]},
-    "source": "합성 격자 경계 입력"
+    "source": "합성 격자 경계 입력",
+    "verification": true
   },
   {
     "id": "boundary-noise",
     "title": "경계 근처의 GPS 오차",
     "description": "표준편차 3m인 시간 상관 GPS 오차가 경계 판정에 미치는 영향을 확인합니다.",
-    "origin": [126.9261, 37.5256],
+    "origin": [127.034, 37.508],
     "duration_ms": 6000,
     "sigma_m": 3,
     "rho": 0.8,
     "seed": 224,
     "victim": {"waypoints_m": [[0, 0]]},
     "offender": {"samples_m": [[1005, 0], [1000, 0], [995, 0], [105, 0], [100, 0], [95, 0], [1005, 0]]},
-    "source": "합성 좌표와 고정 난수 시드"
+    "source": "합성 좌표와 고정 난수 시드",
+    "verification": true
   },
   {
     "id": "yeouido",
-    "title": "여의도 도로 경로",
-    "description": "공개 도로 형상을 따라 이동하며 같은 근접 경보 절차를 재생합니다.",
+    "title": "여의도 도로 통과",
+    "description": "차량이 여의동로에서 여의대로 방향으로 이동하며 대기 중인 피해자 근처를 지나갑니다. 이동 중 속도는 약 25km/h입니다.",
     "origin": [126.9261, 37.5256],
-    "duration_ms": 180000,
-    "sample_ms": 15000,
+    "duration_ms": 232000,
+    "sample_ms": 8000,
     "victim": {"waypoints_m": [[0, 0]]},
-    "offender": {"geojson": "yeouido-offender.geojson", "speed_mps": 14},
-    "show_offender_route": true,
-    "source": "© OpenStreetMap 기여자 · OSRM 도로 경로"
+    "offender": {"geojson": "yeouido-offender.geojson", "speed_mps": 7},
+    "source": "© OpenStreetMap 기여자 · OSRM 도로 경로 · 합성 이동 시각"
   },
   {
     "id": "continuous",
-    "title": "두 단계 접근 · 1초 표본",
+    "title": "직선 접근 · 1초 표본 검증",
     "description": "설계서의 초당 10m 직선 접근을 241개의 1초 표본으로 재생합니다.",
-    "origin": [126.9261, 37.5256],
+    "origin": [127.034, 37.508],
     "duration_ms": 240000,
     "victim": {"waypoints_m": [[0, 0]]},
     "offender": {"waypoints_m": [[50, 1200], [50, -1200]], "speed_mps": 10},
-    "source": "프로젝트 설계서의 합성 경로"
+    "source": "프로젝트 설계서의 합성 경로",
+    "verification": true
+  },
+  {
+    "id": "step-test",
+    "title": "급변 입력 · 경보 전환 검증",
+    "description": "고정 시험점 9개로 1km 위치 공개, 100m 긴급 진입, 이탈과 재진입을 검증합니다.",
+    "origin": [127.034, 37.508],
+    "duration_ms": 8000,
+    "victim": {"waypoints_m": [[0, 0]]},
+    "offender": {"samples_m": [[1200, 0], [600, 800], [300, 0], [60, 80], [50, 0], [101, 0], [1200, 0], [60, 80], [1200, 0]]},
+    "source": "경계값을 포함한 합성 좌표",
+    "verification": true
   }
 ]

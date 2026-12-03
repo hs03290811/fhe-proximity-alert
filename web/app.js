@@ -127,8 +127,8 @@ function updateTiles(view, width, height) {
   tileLayer.replaceChildren(...images);
 }
 
-function localView(road, frame, width, height) {
-  const points = [[0, 0], ...road];
+function localView(frame, width, height) {
+  const points = [[0, 0]];
   if (frame?.offender) points.push([frame.offender.east, frame.offender.north]);
   if (frame?.victim) points.push([frame.victim.east, frame.victim.north]);
   const [west, south, east, north] = points.reduce(([west, south, east, north], [x, y]) =>
@@ -157,27 +157,9 @@ function drawMap() {
   ctx.clearRect(0, 0, width, height);
   const frame = connectionError ? null : state?.frame;
   const geographic = geographicView(state?.scenario?.map_bounds, width, height);
-  const road = (geographic ? state?.scenario?.map_route : state?.scenario?.road) || [];
-  const view = geographic || localView(road, frame, width, height);
+  const view = geographic || localView(frame, width, height);
   // Only fixed scenario bounds determine which tiles leave the browser.
   updateTiles(geographic, width, height);
-
-  if (road.length > 1) {
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    road.forEach(([x, y], index) => {
-      const point = view.point(geographic ? {lon: x, lat: y} : {east: x, north: y});
-      if (index === 0) ctx.moveTo(...point);
-      else ctx.lineTo(...point);
-    });
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 7;
-    ctx.stroke();
-    ctx.strokeStyle = '#306399';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  }
 
   if (frame?.offender) {
     const offender = view.point(frame.offender);
@@ -312,8 +294,16 @@ byId('scenario').addEventListener('change', (event) => control('select', event.t
 for (const action of ['play', 'pause', 'restart']) byId(action).addEventListener('click', () => control(action));
 new ResizeObserver(drawMap).observe(canvas);
 jsonRequest('/api/scenarios').then((catalog) => {
+  const demos = document.createElement('optgroup');
+  demos.label = '도로 시연';
+  const checks = document.createElement('optgroup');
+  checks.label = '합성 검증';
   for (const scenario of catalog) {
-    byId('scenario').add(new Option(scenario.title, scenario.id));
+    const group = scenario.verification ? checks : demos;
+    group.append(new Option(scenario.title, scenario.id));
+  }
+  for (const group of [demos, checks]) {
+    if (group.childElementCount) byId('scenario').append(group);
   }
   poll();
 }).catch((error) => {

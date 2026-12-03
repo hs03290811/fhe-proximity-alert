@@ -3,7 +3,8 @@ set -euo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 build="${PROXIMITY_BUILD_DIR:-$root/build}"
-data="${PROXIMITY_DATA_DIR:-$root/demo-data}"
+# Keep earlier scenario data available to any playback already using it.
+data="${PROXIMITY_DATA_DIR:-$root/demo-data/v4}"
 mode="${1:-serve}"
 
 if [[ "$mode" == generate ]]; then
