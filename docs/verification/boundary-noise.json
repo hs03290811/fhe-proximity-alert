@@ -1,0 +1,113 @@
+{
+  "frames": [
+    {
+      "disclosed": false,
+      "entry": false,
+      "evaluation_ms": 6409.9097,
+      "grid_m": 1007.0839091158194,
+      "observed_m": 1007.4999481129998,
+      "reference_100m": false,
+      "reference_1km": false,
+      "server_100m": null,
+      "t_ms": 0,
+      "total_ms": 6410.6213,
+      "truth_m": 1005.0
+    },
+    {
+      "disclosed": false,
+      "entry": false,
+      "evaluation_ms": 6326.7541,
+      "grid_m": 1002.0603774224386,
+      "observed_m": 1001.8095168840777,
+      "reference_100m": false,
+      "reference_1km": false,
+      "server_100m": null,
+      "t_ms": 1000,
+      "total_ms": 6327.4245,
+      "truth_m": 1000.0
+    },
+    {
+      "disclosed": true,
+      "entry": true,
+      "evaluation_ms": 6450.5016,
+      "grid_m": 997.0045135304052,
+      "observed_m": 997.185980320048,
+      "reference_100m": false,
+      "reference_1km": true,
+      "server_100m": false,
+      "t_ms": 2000,
+      "total_ms": 6451.185,
+      "truth_m": 995.0
+    },
+    {
+      "disclosed": true,
+      "entry": false,
+      "evaluation_ms": 6426.2053,
+      "grid_m": 110.04090148667449,
+      "observed_m": 110.59199416235879,
+      "reference_100m": false,
+      "reference_1km": true,
+      "server_100m": false,
+      "t_ms": 3000,
+      "total_ms": 6426.9011,
+      "truth_m": 105.0
+    },
+    {
+      "disclosed": true,
+      "entry": false,
+      "evaluation_ms": 6346.3777,
+      "grid_m": 107.11675872616759,
+      "observed_m": 107.71447475015474,
+      "reference_100m": false,
+      "reference_1km": true,
+      "server_100m": false,
+      "t_ms": 4000,
+      "total_ms": 6347.0806,
+      "truth_m": 100.0
+    },
+    {
+      "disclosed": true,
+      "entry": false,
+      "evaluation_ms": 6233.3679,
+      "grid_m": 104.17293314484334,
+      "observed_m": 104.03205987377534,
+      "reference_100m": false,
+      "reference_1km": true,
+      "server_100m": false,
+      "t_ms": 5000,
+      "total_ms": 6234.0739,
+      "truth_m": 95.0
+    },
+    {
+      "disclosed": false,
+      "entry": false,
+      "evaluation_ms": 6449.4138,
+      "grid_m": 1014.0177513239105,
+      "observed_m": 1014.0383747570836,
+      "reference_100m": false,
+      "reference_1km": false,
+      "server_100m": null,
+      "t_ms": 6000,
+      "total_ms": 6450.0257,
+      "truth_m": 1005.0
+    }
+  ],
+  "id": "boundary-noise",
+  "summary": {
+    "actual_entry_100m_ms": null,
+    "actual_entry_1km_ms": 2000,
+    "disclosure_mismatches": 0,
+    "emergency_mismatches": 0,
+    "fhe_p50_ms": 6409.9097,
+    "fhe_p95_ms": 6450.5016,
+    "fn_100m": 2,
+    "fn_1km": 1,
+    "fp_100m": 0,
+    "fp_1km": 0,
+    "total_p50_ms": 6410.6213,
+    "total_p95_ms": 6451.185,
+    "truth_entry_100m_ms": 4000,
+    "truth_entry_1km_ms": 1000
+  },
+  "title": "경계 근처의 GPS 오차"
+}
