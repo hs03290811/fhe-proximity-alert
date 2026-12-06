@@ -34,6 +34,8 @@ build/proximity_verify --comparator-test
 
 `reports/<시나리오>.html`을 브라우저에서 열면 참거리·관측 격자 거리와 두 기준선, 프레임별 판정 및 처리 시간이 표시됩니다. 같은 데이터가 JSON으로도 저장됩니다. 검증기는 **1km 복호화 결과와 100m 서버 판정**을 둘 다 관측 격자의 평문 기준과 비교하며, 각각의 불일치가 0건일 때 성공을 반환합니다. 참거리 기준의 오탐·미탐과 첫 진입 시각은 별도로 기록합니다.
 
+팀원 PC에서 보고서용 결과를 수집할 때는 `python scripts/benchmark.py`로 검증기와 브라우저 측정을 실행할 수 있습니다. 설치 방법과 반복 조건, 결과 ZIP의 구성은 [팀원 PC 벤치마크 실행 계획](docs/05-benchmark-plan.md)에 있습니다.
+
 ## 경로와 GPS 파일
 
 시나리오 설정은 [scenarios/index.json](scenarios/index.json)에 있습니다. 강남과 여의도 도로 경로의 출처는 [시연 경로 출처](scenarios/README.md)에 기록되어 있습니다. 원하는 설정 파일을 만든 뒤 생성기에 전달할 수 있습니다.
