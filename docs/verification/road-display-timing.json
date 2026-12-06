@@ -1,0 +1,30 @@
+{
+  "scenario_id": "demo",
+  "source_commit": "54802bc0555c0f45c9ebb1973a898f6ac8bd66b3",
+  "browser": "Chromium 159.0.8154.6",
+  "host": "Ubuntu 22.04 WSL2, Intel Core i7-10700F",
+  "run_count": 1,
+  "frame_count": 27,
+  "map_tiles": "blocked",
+  "clock": "browser performance.now() from replay click event to first stage DOM update",
+  "first_display": {
+    "normal": {
+      "elapsed_ms": 6703,
+      "displayed_sample_time": "0초",
+      "displayed_stage": "평상시 감시",
+      "processed_frames": 1
+    },
+    "response": {
+      "elapsed_ms": 38298.90000003576,
+      "displayed_sample_time": "40초",
+      "displayed_stage": "1km 대응",
+      "processed_frames": 6
+    },
+    "urgent": {
+      "elapsed_ms": 164127.30000001192,
+      "displayed_sample_time": "192초",
+      "displayed_stage": "긴급",
+      "processed_frames": 25
+    }
+  }
+}
