@@ -1,0 +1,14 @@
+{
+  "description": "정확한 경계와 그 바로 밖의 점을 비교합니다.",
+  "duration_ms": 7000,
+  "frames": 8,
+  "id": "boundaries",
+  "origin": [
+    127.034,
+    37.508
+  ],
+  "sample_ms": 1000,
+  "source": "합성 격자 경계 입력",
+  "title": "두 경계의 정확한 판정",
+  "verification": true
+}

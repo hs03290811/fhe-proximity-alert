@@ -1,0 +1,14 @@
+{
+  "description": "표준편차 3m인 시간 상관 GPS 오차가 경계 판정에 미치는 영향을 확인합니다.",
+  "duration_ms": 6000,
+  "frames": 7,
+  "id": "boundary-noise",
+  "origin": [
+    127.034,
+    37.508
+  ],
+  "sample_ms": 1000,
+  "source": "합성 좌표와 고정 난수 시드",
+  "title": "경계 근처의 GPS 오차",
+  "verification": true
+}

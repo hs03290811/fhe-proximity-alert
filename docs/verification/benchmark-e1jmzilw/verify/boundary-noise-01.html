@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>근접 경보 검증 결과</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172533;font:14px system-ui,"Noto Sans KR","Malgun Gothic",sans-serif}
+    main{max-width:1160px;margin:auto;padding:30px 22px}h1,h2,p{margin:0}h1{font-size:31px;margin-bottom:6px}h2{font-size:17px}
+    p{color:#586b7c}section{background:white;border:1px solid #dce5ed;border-radius:12px;padding:18px;margin-top:16px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+    .cards div{padding:14px;background:white;border:1px solid #dce5ed;border-radius:10px}
+    .cards span{display:block;margin-top:8px;color:#455f75}.cards strong{font-size:24px;font-variant-numeric:tabular-nums}
+    .legend{display:flex;flex-wrap:wrap;gap:20px;margin:10px 0 0;color:#455f75}.legend i{display:inline-block;width:16px;margin-right:5px;border-top:2px solid #2e73c9;vertical-align:middle}
+    .legend span:nth-child(2) i{border-color:#25866f}.legend span:nth-child(3) i{border-top-style:dashed;border-color:#b34e56}
+    canvas{width:100%;height:330px;display:block}.table{overflow:auto;margin-top:10px}
+    table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    th,td{padding:8px 10px;border-bottom:1px solid #e3ebf1}th{background:#eef4fa;font-size:12px}
+    .notes{margin-top:11px;line-height:1.6}.bad{color:#a82336}.ok{color:#146c59}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>근접 경보 검증 결과</h1>
+    <p id="scenario"></p>
+    <div class="cards" id="summary"></div>
+    <section>
+      <h2>프레임별 거리</h2>
+      <div class="legend"><span><i></i>참거리</span><span><i></i>관측 격자 거리</span><span><i></i>1km·100m 경계</span></div>
+      <canvas id="chart" role="img" aria-label="참거리와 관측 격자 거리 및 두 경계의 시계열"></canvas>
+      <p id="entry" class="notes"></p>
+      <p id="errors" class="notes"></p>
+    </section>
+    <section>
+      <h2>프레임별 판정</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th>시각 (초)</th><th>참거리 (m)</th><th>관측 (m)</th><th>격자 (m)</th><th>1km 평문 기준</th><th>1km 복호화</th><th>100m 평문 기준</th><th>100m 서버</th><th>OpenFHE (ms)</th><th>전체 (ms)</th></tr></thead>
+          <tbody id="frames"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script id="report-data" type="application/json">{"frames":[{"disclosed":false,"entry":false,"evaluation_ms":2547.310375,"grid_m":1004.0004980078446,"observed_m":1004.6889742360336,"reference_100m":false,"reference_1km":false,"server_100m":null,"t_ms":0,"total_ms":2547.693791,"truth_m":1005.0},{"disclosed":false,"entry":false,"evaluation_ms":2488.442666,"grid_m":1001.040458722823,"observed_m":1001.2408598851688,"reference_100m":false,"reference_1km":false,"server_100m":null,"t_ms":1000,"total_ms":2488.855541,"truth_m":1000.0},{"disclosed":false,"entry":false,"evaluation_ms":2510.108375,"grid_m":1000.0244996998823,"observed_m":999.7982042764517,"reference_100m":false,"reference_1km":false,"server_100m":null,"t_ms":2000,"total_ms":2510.439875,"truth_m":995.0},{"disclosed":true,"entry":true,"evaluation_ms":2493.60875,"grid_m":109.00458705944443,"observed_m":109.59808510807697,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":3000,"total_ms":2493.963167,"truth_m":105.0},{"disclosed":true,"entry":false,"evaluation_ms":2508.167416,"grid_m":106.01886624558857,"observed_m":106.47274626119479,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":4000,"total_ms":2508.533833,"truth_m":100.0},{"disclosed":true,"entry":false,"evaluation_ms":2480.335334,"grid_m":103.12128781197411,"observed_m":103.41159465419437,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":5000,"total_ms":2480.68625,"truth_m":95.0},{"disclosed":false,"entry":false,"evaluation_ms":2486.127917,"grid_m":1011.0178039975359,"observed_m":1010.6874481065895,"reference_100m":false,"reference_1km":false,"server_100m":null,"t_ms":6000,"total_ms":2486.473042,"truth_m":1005.0}],"id":"boundary-noise","summary":{"actual_entry_100m_ms":null,"actual_entry_1km_ms":3000,"disclosure_mismatches":0,"emergency_mismatches":0,"fhe_p50_ms":2493.60875,"fhe_p95_ms":2547.310375,"fn_100m":2,"fn_1km":2,"fp_100m":0,"fp_1km":0,"total_p50_ms":2493.963167,"total_p95_ms":2547.693791,"truth_entry_100m_ms":4000,"truth_entry_1km_ms":1000},"title":"\uacbd\uacc4 \uadfc\ucc98\uc758 GPS \uc624\ucc28"}</script>
+  <script>
+    const report = JSON.parse(document.getElementById('report-data').textContent);
+    const {summary, frames} = report;
+    document.getElementById('scenario').textContent = report.title + ' · ' + frames.length + '프레임';
+    for (const [label, value, count] of [
+      ['1km 복호화 불일치', summary.disclosure_mismatches, true],
+      ['100m 서버 판정 불일치', summary.emergency_mismatches, true],
+      ['OpenFHE P50 / P95', Math.round(summary.fhe_p50_ms) + ' / ' + Math.round(summary.fhe_p95_ms) + ' ms', false],
+      ['프레임 전체 P50 / P95', Math.round(summary.total_p50_ms) + ' / ' + Math.round(summary.total_p95_ms) + ' ms', false]
+    ]) {
+      const card = document.createElement('div');
+      const number = document.createElement('strong');
+      const title = document.createElement('span');
+      if (count) number.className = value ? 'bad' : 'ok';
+      number.textContent = count ? value + '건' : value;
+      title.textContent = label;
+      card.append(number, title);
+      document.getElementById('summary').append(card);
+    }
+    const seconds = (x) => x == null ? '진입 없음' : x / 1000 + '초';
+    document.getElementById('entry').textContent =
+      '첫 진입 시각 (참거리 / 실제) · 1km ' + seconds(summary.truth_entry_1km_ms) + ' / ' + seconds(summary.actual_entry_1km_ms) +
+      ' · 100m ' + seconds(summary.truth_entry_100m_ms) + ' / ' + seconds(summary.actual_entry_100m_ms);
+    document.getElementById('errors').textContent =
+      '참거리 기준 오탐 / 미탐 · 1km ' + summary.fp_1km + ' / ' + summary.fn_1km +
+      ' · 100m ' + summary.fp_100m + ' / ' + summary.fn_100m;
+    const verdict = (value) => value == null ? '미평가' : value ? '안' : '밖';
+    for (const row of frames) {
+      const cells = [row.t_ms/1000, row.truth_m.toFixed(2), row.observed_m.toFixed(2), row.grid_m.toFixed(2),
+        verdict(row.reference_1km), verdict(row.disclosed), verdict(row.reference_100m),
+        verdict(row.server_100m), Math.round(row.evaluation_ms), Math.round(row.total_ms)];
+      const tr = document.createElement('tr');
+      cells.forEach((value) => {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.append(td);
+      });
+      document.getElementById('frames').append(tr);
+    }
+
+    const chart = document.getElementById('chart');
+    function draw() {
+      const w = chart.clientWidth, h = chart.clientHeight, ratio = window.devicePixelRatio || 1;
+      chart.width = w * ratio;
+      chart.height = h * ratio;
+      const ctx = chart.getContext('2d');
+      ctx.scale(ratio, ratio);
+      ctx.font = '12px system-ui';
+      const x0 = 45, y0 = h - 30, x1 = w - 25, y1 = 23;
+      const max = Math.max(1100, ...frames.flatMap((f) => [f.truth_m, f.grid_m])) * 1.08;
+      const span = (frames.at(-1).t_ms - frames[0].t_ms) || 1;
+      const x = (value) => x0 + (value - frames[0].t_ms) / span * (x1 - x0);
+      const y = (value) => y0 - value / max * (y0 - y1);
+      ctx.strokeStyle = '#a5b9ca';
+      ctx.beginPath();
+      ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0);
+      ctx.stroke();
+      ctx.fillStyle = '#5a6e81';
+      ctx.fillText('m', 14, y1);
+      ctx.fillText('0', x0 - 14, y0 + 3);
+      const ticks = Math.min(frames.length - 1, 5);
+      for (let i = 0; i <= ticks; i++) {
+        const t = frames[Math.round(i * (frames.length - 1) / (ticks || 1))].t_ms;
+        ctx.fillText(t / 1000 + ' s', x(t) - 8, y0 + 18);
+      }
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#b34e56';
+      for (const distance of [100, 1000]) {
+        ctx.fillText(distance, 4, y(distance) + 4);
+        ctx.beginPath(); ctx.moveTo(x0, y(distance)); ctx.lineTo(x1, y(distance)); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      for (const [field, color, dashed] of [['truth_m', '#2e73c9', false], ['grid_m', '#25866f', true]]) {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(dashed ? [4, 3] : []);
+        ctx.beginPath();
+        frames.forEach((row, index) => {
+          if (index === 0) ctx.moveTo(x(row.t_ms), y(row[field]));
+          else ctx.lineTo(x(row.t_ms), y(row[field]));
+        });
+        ctx.stroke();
+        if (frames.length < 30) {
+          frames.forEach((row) => {
+            ctx.beginPath(); ctx.arc(x(row.t_ms), y(row[field]), 2.3, 0, 2 * Math.PI); ctx.fill();
+          });
+        }
+      }
+    }
+    new ResizeObserver(draw).observe(chart);
+  </script>
+</body>
+</html>

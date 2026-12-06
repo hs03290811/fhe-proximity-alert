@@ -1,0 +1,268 @@
+{
+  "scenario": "demo",
+  "repeat": 3,
+  "chromium": "159.0.8154.6",
+  "map_tiles": "blocked",
+  "server_ready_ms": 1260.8289170002536,
+  "frames": [
+    {
+      "completed": 1,
+      "elapsed_ms": 3196.7000000001863,
+      "sample_ms": 0,
+      "stage": "normal",
+      "victim_visible": false,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 2,
+      "elapsed_ms": 6232,
+      "sample_ms": 8000,
+      "stage": "normal",
+      "victim_visible": false,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 3,
+      "elapsed_ms": 9271.700000000186,
+      "sample_ms": 16000,
+      "stage": "normal",
+      "victim_visible": false,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 4,
+      "elapsed_ms": 12065.5,
+      "sample_ms": 24000,
+      "stage": "normal",
+      "victim_visible": false,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 5,
+      "elapsed_ms": 15098.80000000028,
+      "sample_ms": 32000,
+      "stage": "normal",
+      "victim_visible": false,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 6,
+      "elapsed_ms": 18134.100000000093,
+      "sample_ms": 40000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": true
+    },
+    {
+      "completed": 7,
+      "elapsed_ms": 21166.100000000093,
+      "sample_ms": 48000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 8,
+      "elapsed_ms": 24199,
+      "sample_ms": 56000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 9,
+      "elapsed_ms": 27237.200000000186,
+      "sample_ms": 64000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 10,
+      "elapsed_ms": 30032,
+      "sample_ms": 72000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 11,
+      "elapsed_ms": 33063.80000000028,
+      "sample_ms": 80000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 12,
+      "elapsed_ms": 36098.700000000186,
+      "sample_ms": 88000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 13,
+      "elapsed_ms": 39133.90000000037,
+      "sample_ms": 96000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 14,
+      "elapsed_ms": 42166.30000000028,
+      "sample_ms": 104000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 15,
+      "elapsed_ms": 44963.90000000037,
+      "sample_ms": 112000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 16,
+      "elapsed_ms": 47997.60000000009,
+      "sample_ms": 120000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 17,
+      "elapsed_ms": 51029.90000000037,
+      "sample_ms": 128000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 18,
+      "elapsed_ms": 54065.700000000186,
+      "sample_ms": 136000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 19,
+      "elapsed_ms": 57101.700000000186,
+      "sample_ms": 144000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 20,
+      "elapsed_ms": 60133,
+      "sample_ms": 152000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 21,
+      "elapsed_ms": 62929.30000000028,
+      "sample_ms": 160000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 22,
+      "elapsed_ms": 65963.20000000019,
+      "sample_ms": 168000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 23,
+      "elapsed_ms": 68999.90000000037,
+      "sample_ms": 176000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 24,
+      "elapsed_ms": 72032.6000000001,
+      "sample_ms": 184000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 25,
+      "elapsed_ms": 74829.30000000028,
+      "sample_ms": 192000,
+      "stage": "urgent",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 26,
+      "elapsed_ms": 77863,
+      "sample_ms": 200000,
+      "stage": "urgent",
+      "victim_visible": true,
+      "response_directions_visible": false
+    },
+    {
+      "completed": 27,
+      "elapsed_ms": 80896.6000000001,
+      "sample_ms": 208000,
+      "stage": "urgent",
+      "victim_visible": true,
+      "response_directions_visible": false
+    }
+  ],
+  "first_stage": {
+    "normal": {
+      "completed": 1,
+      "elapsed_ms": 3196.7000000001863,
+      "sample_ms": 0,
+      "stage": "normal",
+      "victim_visible": false,
+      "response_directions_visible": false
+    },
+    "response": {
+      "completed": 6,
+      "elapsed_ms": 18134.100000000093,
+      "sample_ms": 40000,
+      "stage": "response",
+      "victim_visible": true,
+      "response_directions_visible": true
+    },
+    "urgent": {
+      "completed": 25,
+      "elapsed_ms": 74829.30000000028,
+      "sample_ms": 192000,
+      "stage": "urgent",
+      "victim_visible": true,
+      "response_directions_visible": false
+    }
+  },
+  "server_events": [
+    {
+      "entry": true,
+      "exit": false,
+      "t_ms": 40000,
+      "urgent": false
+    },
+    {
+      "entry": false,
+      "exit": false,
+      "t_ms": 192000,
+      "urgent": true
+    }
+  ],
+  "server_phase": "ended",
+  "page_errors": [],
+  "ui_error": null
+}

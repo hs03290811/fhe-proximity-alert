@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>근접 경보 검증 결과</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172533;font:14px system-ui,"Noto Sans KR","Malgun Gothic",sans-serif}
+    main{max-width:1160px;margin:auto;padding:30px 22px}h1,h2,p{margin:0}h1{font-size:31px;margin-bottom:6px}h2{font-size:17px}
+    p{color:#586b7c}section{background:white;border:1px solid #dce5ed;border-radius:12px;padding:18px;margin-top:16px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+    .cards div{padding:14px;background:white;border:1px solid #dce5ed;border-radius:10px}
+    .cards span{display:block;margin-top:8px;color:#455f75}.cards strong{font-size:24px;font-variant-numeric:tabular-nums}
+    .legend{display:flex;flex-wrap:wrap;gap:20px;margin:10px 0 0;color:#455f75}.legend i{display:inline-block;width:16px;margin-right:5px;border-top:2px solid #2e73c9;vertical-align:middle}
+    .legend span:nth-child(2) i{border-color:#25866f}.legend span:nth-child(3) i{border-top-style:dashed;border-color:#b34e56}
+    canvas{width:100%;height:330px;display:block}.table{overflow:auto;margin-top:10px}
+    table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    th,td{padding:8px 10px;border-bottom:1px solid #e3ebf1}th{background:#eef4fa;font-size:12px}
+    .notes{margin-top:11px;line-height:1.6}.bad{color:#a82336}.ok{color:#146c59}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>근접 경보 검증 결과</h1>
+    <p id="scenario"></p>
+    <div class="cards" id="summary"></div>
+    <section>
+      <h2>프레임별 거리</h2>
+      <div class="legend"><span><i></i>참거리</span><span><i></i>관측 격자 거리</span><span><i></i>1km·100m 경계</span></div>
+      <canvas id="chart" role="img" aria-label="참거리와 관측 격자 거리 및 두 경계의 시계열"></canvas>
+      <p id="entry" class="notes"></p>
+      <p id="errors" class="notes"></p>
+    </section>
+    <section>
+      <h2>프레임별 판정</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th>시각 (초)</th><th>참거리 (m)</th><th>관측 (m)</th><th>격자 (m)</th><th>1km 평문 기준</th><th>1km 복호화</th><th>100m 평문 기준</th><th>100m 서버</th><th>OpenFHE (ms)</th><th>전체 (ms)</th></tr></thead>
+          <tbody id="frames"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script id="report-data" type="application/json">{"frames":[{"disclosed":false,"entry":false,"evaluation_ms":2526.370333,"grid_m":1157.1935879531998,"observed_m":1157.142989318466,"reference_100m":false,"reference_1km":false,"server_100m":null,"t_ms":0,"total_ms":2526.785709,"truth_m":1157.142989318466},{"disclosed":false,"entry":false,"evaluation_ms":2529.992417,"grid_m":1115.8584139576133,"observed_m":1116.1460026298178,"reference_100m":false,"reference_1km":false,"server_100m":null,"t_ms":8000,"total_ms":2530.355625,"truth_m":1116.1460026295847},{"disclosed":false,"entry":false,"evaluation_ms":2528.328292,"grid_m":1078.1562966471977,"observed_m":1077.6129983753021,"reference_100m":false,"reference_1km":false,"server_100m":null,"t_ms":16000,"total_ms":2528.65325,"truth_m":1077.612998374159},{"disclosed":false,"entry":false,"evaluation_ms":2508.530375,"grid_m":1041.5882103787465,"observed_m":1041.7219739091959,"reference_100m":false,"reference_1km":false,"server_100m":null,"t_ms":24000,"total_ms":2508.894958,"truth_m":1041.7219739079092},{"disclosed":false,"entry":false,"evaluation_ms":2549.478375,"grid_m":1007.7941258014953,"observed_m":1007.8018399739864,"reference_100m":false,"reference_1km":false,"server_100m":null,"t_ms":32000,"total_ms":2549.861417,"truth_m":1007.8018399733394},{"disclosed":true,"entry":true,"evaluation_ms":2532.682083,"grid_m":975.722296557786,"observed_m":975.940983623781,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":40000,"total_ms":2533.050416,"truth_m":975.9409836247388},{"disclosed":true,"entry":false,"evaluation_ms":2545.37625,"grid_m":956.8307060290238,"observed_m":957.1440458877785,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":48000,"total_ms":2545.712375,"truth_m":957.1440458888519},{"disclosed":true,"entry":false,"evaluation_ms":2557.9825,"grid_m":956.8307060290238,"observed_m":957.1440458877785,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":56000,"total_ms":2558.330542,"truth_m":957.1440458888519},{"disclosed":true,"entry":false,"evaluation_ms":2534.262875,"grid_m":911.1498230258293,"observed_m":911.5258491425196,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":64000,"total_ms":2537.778584,"truth_m":911.5258491435932},{"disclosed":true,"entry":false,"evaluation_ms":2536.325166,"grid_m":855.9637842806202,"observed_m":855.7384561208063,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":72000,"total_ms":2536.690375,"truth_m":855.7384561205301},{"disclosed":true,"entry":false,"evaluation_ms":2533.132125,"grid_m":801.3395035813472,"observed_m":801.0331802895124,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":80000,"total_ms":2533.496875,"truth_m":801.0331802897641},{"disclosed":true,"entry":false,"evaluation_ms":2513.776458,"grid_m":748.2365935985756,"observed_m":748.1041878983295,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":88000,"total_ms":2514.110167,"truth_m":748.1041878967407},{"disclosed":true,"entry":false,"evaluation_ms":2530.252958,"grid_m":697.0028694345526,"observed_m":696.8887808844528,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":96000,"total_ms":2539.445,"truth_m":696.8887808836903},{"disclosed":true,"entry":false,"evaluation_ms":2530.0095,"grid_m":644.742584292367,"observed_m":645.2178292287912,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":104000,"total_ms":2530.351,"truth_m":645.2178292294793},{"disclosed":true,"entry":false,"evaluation_ms":2485.436667,"grid_m":587.2665493623828,"observed_m":587.7821093271758,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":112000,"total_ms":2485.793541,"truth_m":587.7821093259527},{"disclosed":true,"entry":false,"evaluation_ms":2528.342625,"grid_m":531.2409999237634,"observed_m":531.4012957633283,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":120000,"total_ms":2528.693042,"truth_m":531.4012957634751},{"disclosed":true,"entry":false,"evaluation_ms":2539.709833,"grid_m":476.59206875482096,"observed_m":476.63723447008795,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":128000,"total_ms":2540.046875,"truth_m":476.63723447049},{"disclosed":true,"entry":false,"evaluation_ms":2531.057875,"grid_m":424.16977732978575,"observed_m":424.2336906918417,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":136000,"total_ms":2531.387875,"truth_m":424.23369068955117},{"disclosed":true,"entry":false,"evaluation_ms":2526.22425,"grid_m":373.87163572541846,"observed_m":374.0973731417273,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":144000,"total_ms":2526.551875,"truth_m":374.09737314132826},{"disclosed":true,"entry":false,"evaluation_ms":2533.515333,"grid_m":328.4402533186211,"observed_m":328.0800700442141,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":152000,"total_ms":2533.865,"truth_m":328.0800700445056},{"disclosed":true,"entry":false,"evaluation_ms":2535.861292,"grid_m":274.5906043549196,"observed_m":274.5652177336692,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":160000,"total_ms":2536.20525,"truth_m":274.56521773385987},{"disclosed":true,"entry":false,"evaluation_ms":2531.246583,"grid_m":219.06391761310215,"observed_m":218.56885520812952,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":168000,"total_ms":2531.586875,"truth_m":218.56885520719976},{"disclosed":true,"entry":false,"evaluation_ms":2529.390958,"grid_m":167.69317219254933,"observed_m":167.55329865406637,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":176000,"total_ms":2529.734625,"truth_m":167.5532986539261},{"disclosed":true,"entry":false,"evaluation_ms":2494.149208,"grid_m":128.81770064707723,"observed_m":128.30025774697344,"reference_100m":false,"reference_1km":true,"server_100m":false,"t_ms":184000,"total_ms":2494.501125,"truth_m":128.30025774604852},{"disclosed":true,"entry":false,"evaluation_ms":2489.541791,"grid_m":76.92203845452875,"observed_m":77.09990691225389,"reference_100m":true,"reference_1km":true,"server_100m":true,"t_ms":192000,"total_ms":2489.882792,"truth_m":77.0999069120614},{"disclosed":true,"entry":false,"evaluation_ms":2511.321583,"grid_m":46.400431032480725,"observed_m":46.63317293203498,"reference_100m":true,"reference_1km":true,"server_100m":true,"t_ms":200000,"total_ms":2511.668542,"truth_m":46.63317293042782},{"disclosed":true,"entry":false,"evaluation_ms":2510.685375,"grid_m":46.400431032480725,"observed_m":46.63317293203498,"reference_100m":true,"reference_1km":true,"server_100m":true,"t_ms":208000,"total_ms":2511.03675,"truth_m":46.63317293042782}],"id":"demo","summary":{"actual_entry_100m_ms":192000,"actual_entry_1km_ms":40000,"disclosure_mismatches":0,"emergency_mismatches":0,"fhe_p50_ms":2530.0095,"fhe_p95_ms":2549.478375,"fn_100m":0,"fn_1km":0,"fp_100m":0,"fp_1km":0,"total_p50_ms":2530.355625,"total_p95_ms":2549.861417,"truth_entry_100m_ms":192000,"truth_entry_1km_ms":40000},"title":"\uac15\ub0a8 \ub3c4\ub85c \uc811\uadfc"}</script>
+  <script>
+    const report = JSON.parse(document.getElementById('report-data').textContent);
+    const {summary, frames} = report;
+    document.getElementById('scenario').textContent = report.title + ' · ' + frames.length + '프레임';
+    for (const [label, value, count] of [
+      ['1km 복호화 불일치', summary.disclosure_mismatches, true],
+      ['100m 서버 판정 불일치', summary.emergency_mismatches, true],
+      ['OpenFHE P50 / P95', Math.round(summary.fhe_p50_ms) + ' / ' + Math.round(summary.fhe_p95_ms) + ' ms', false],
+      ['프레임 전체 P50 / P95', Math.round(summary.total_p50_ms) + ' / ' + Math.round(summary.total_p95_ms) + ' ms', false]
+    ]) {
+      const card = document.createElement('div');
+      const number = document.createElement('strong');
+      const title = document.createElement('span');
+      if (count) number.className = value ? 'bad' : 'ok';
+      number.textContent = count ? value + '건' : value;
+      title.textContent = label;
+      card.append(number, title);
+      document.getElementById('summary').append(card);
+    }
+    const seconds = (x) => x == null ? '진입 없음' : x / 1000 + '초';
+    document.getElementById('entry').textContent =
+      '첫 진입 시각 (참거리 / 실제) · 1km ' + seconds(summary.truth_entry_1km_ms) + ' / ' + seconds(summary.actual_entry_1km_ms) +
+      ' · 100m ' + seconds(summary.truth_entry_100m_ms) + ' / ' + seconds(summary.actual_entry_100m_ms);
+    document.getElementById('errors').textContent =
+      '참거리 기준 오탐 / 미탐 · 1km ' + summary.fp_1km + ' / ' + summary.fn_1km +
+      ' · 100m ' + summary.fp_100m + ' / ' + summary.fn_100m;
+    const verdict = (value) => value == null ? '미평가' : value ? '안' : '밖';
+    for (const row of frames) {
+      const cells = [row.t_ms/1000, row.truth_m.toFixed(2), row.observed_m.toFixed(2), row.grid_m.toFixed(2),
+        verdict(row.reference_1km), verdict(row.disclosed), verdict(row.reference_100m),
+        verdict(row.server_100m), Math.round(row.evaluation_ms), Math.round(row.total_ms)];
+      const tr = document.createElement('tr');
+      cells.forEach((value) => {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.append(td);
+      });
+      document.getElementById('frames').append(tr);
+    }
+
+    const chart = document.getElementById('chart');
+    function draw() {
+      const w = chart.clientWidth, h = chart.clientHeight, ratio = window.devicePixelRatio || 1;
+      chart.width = w * ratio;
+      chart.height = h * ratio;
+      const ctx = chart.getContext('2d');
+      ctx.scale(ratio, ratio);
+      ctx.font = '12px system-ui';
+      const x0 = 45, y0 = h - 30, x1 = w - 25, y1 = 23;
+      const max = Math.max(1100, ...frames.flatMap((f) => [f.truth_m, f.grid_m])) * 1.08;
+      const span = (frames.at(-1).t_ms - frames[0].t_ms) || 1;
+      const x = (value) => x0 + (value - frames[0].t_ms) / span * (x1 - x0);
+      const y = (value) => y0 - value / max * (y0 - y1);
+      ctx.strokeStyle = '#a5b9ca';
+      ctx.beginPath();
+      ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0);
+      ctx.stroke();
+      ctx.fillStyle = '#5a6e81';
+      ctx.fillText('m', 14, y1);
+      ctx.fillText('0', x0 - 14, y0 + 3);
+      const ticks = Math.min(frames.length - 1, 5);
+      for (let i = 0; i <= ticks; i++) {
+        const t = frames[Math.round(i * (frames.length - 1) / (ticks || 1))].t_ms;
+        ctx.fillText(t / 1000 + ' s', x(t) - 8, y0 + 18);
+      }
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#b34e56';
+      for (const distance of [100, 1000]) {
+        ctx.fillText(distance, 4, y(distance) + 4);
+        ctx.beginPath(); ctx.moveTo(x0, y(distance)); ctx.lineTo(x1, y(distance)); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      for (const [field, color, dashed] of [['truth_m', '#2e73c9', false], ['grid_m', '#25866f', true]]) {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(dashed ? [4, 3] : []);
+        ctx.beginPath();
+        frames.forEach((row, index) => {
+          if (index === 0) ctx.moveTo(x(row.t_ms), y(row[field]));
+          else ctx.lineTo(x(row.t_ms), y(row[field]));
+        });
+        ctx.stroke();
+        if (frames.length < 30) {
+          frames.forEach((row) => {
+            ctx.beginPath(); ctx.arc(x(row.t_ms), y(row[field]), 2.3, 0, 2 * Math.PI); ctx.fill();
+          });
+        }
+      }
+    }
+    new ResizeObserver(draw).observe(chart);
+  </script>
+</body>
+</html>

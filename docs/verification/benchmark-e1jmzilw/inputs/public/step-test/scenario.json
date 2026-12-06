@@ -1,0 +1,14 @@
+{
+  "description": "고정 시험점 9개로 1km 위치 공개, 100m 긴급 진입, 이탈과 재진입을 검증합니다.",
+  "duration_ms": 8000,
+  "frames": 9,
+  "id": "step-test",
+  "origin": [
+    127.034,
+    37.508
+  ],
+  "sample_ms": 1000,
+  "source": "경계값을 포함한 합성 좌표",
+  "title": "급변 입력 · 경보 전환 검증",
+  "verification": true
+}

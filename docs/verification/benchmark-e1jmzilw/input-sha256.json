@@ -1,0 +1,20 @@
+{
+  "private/demo/victim_gps.csv": "d0118601cc4492626bc0ac1a2ded34bd7f804a2c955196fe991675859e23b142",
+  "public/demo/offender_gps.csv": "a53271a16e600ab282479e7e7d5fa86efd3a1302b628cde63702014c9a992795",
+  "verification/demo/truth.csv": "226fd4668e5a494513605ea384095f17786824abc561a091b28229451c6c0068",
+  "private/boundaries/victim_gps.csv": "f5e9a564c539207b0a87871c0f638c2a2055ca7048bcaf69fa0828ca11120fee",
+  "public/boundaries/offender_gps.csv": "8395c2cbe1fc0c490600c3871b4331a80683d3ecee9315799b5f9ec685e5f010",
+  "verification/boundaries/truth.csv": "e20cd134a44d8306d80429918d81c0b78b6a1de72077e011edc92a81a942f861",
+  "private/boundary-noise/victim_gps.csv": "2c369597bd6f3f5abba2f65337fac5dfcab165fcf2c9b912529855f3fa51a2ae",
+  "public/boundary-noise/offender_gps.csv": "0dbc2923535b76dcbc97e64fe89c376f7e99072d37d787d03900ef000d4a51ba",
+  "verification/boundary-noise/truth.csv": "9570ed6da0b0bf33bb75c472f19b94f6c004c7d80b82b9371d818a4e617ae0b2",
+  "private/step-test/victim_gps.csv": "3f07c0cfb558bd6360a1e6b1be467ac1cc36932fd91af4a63f1500e03d68423f",
+  "public/step-test/offender_gps.csv": "bd3ed4c75b0cd1fe0e61cbc51483e4671e525e56b63ecede2a426eb9b02009de",
+  "verification/step-test/truth.csv": "06357191c1f8d7c86b265bd5b3b157dcd0b27b0587f4c3fb2f26f9b4124d6c99",
+  "private/outside/victim_gps.csv": "96ca478796e38c4d9cc9f02f69beef7069799640b358dba375cb3a3c2d8786a6",
+  "public/outside/offender_gps.csv": "a6e80cab1d28553d003e7ec893a41139b99084be6246ba867561bc9007195179",
+  "verification/outside/truth.csv": "fdbfc1a8fe10716d0b4b9f114119f38cc9a137473ec824ab811937461636405a",
+  "private/moving-victim/victim_gps.csv": "2520ba656878794e744a4e0cda6802e1b01e9e9d8d4cf9b31c0c56e4d2ca7c8a",
+  "public/moving-victim/offender_gps.csv": "7820fec702657c4672121e720c8f9997ba5f2253d9512f92df3670fda430d1f3",
+  "verification/moving-victim/truth.csv": "3d371fa16e5057fe8fb74b1e271d0d18a182f8b093064d0969ea35df025fd71e"
+}

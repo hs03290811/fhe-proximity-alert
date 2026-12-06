@@ -1,0 +1,14 @@
+{
+  "description": "두 위치를 같은 양만큼 이동시켜 급변 입력과 상대 거리를 맞춘다.",
+  "duration_ms": 8000,
+  "frames": 9,
+  "id": "moving-victim",
+  "origin": [
+    127.034,
+    37.508
+  ],
+  "sample_ms": 1000,
+  "source": "급변 입력을 프레임별로 평행이동한 합성 좌표",
+  "title": "원점 밖에서 이동하는 피해자",
+  "verification": true
+}

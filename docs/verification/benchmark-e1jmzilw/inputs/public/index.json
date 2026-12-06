@@ -1,0 +1,42 @@
+[
+  {
+    "description": "차량이 테헤란로에서 출발해 교차로 앞에서 12초 정차한 뒤, 골목길을 따라 대기 중인 피해자 쪽으로 접근합니다. 이동 중 속도는 약 29km/h입니다.",
+    "frames": 27,
+    "id": "demo",
+    "title": "강남 도로 접근"
+  },
+  {
+    "description": "정확한 경계와 그 바로 밖의 점을 비교합니다.",
+    "frames": 8,
+    "id": "boundaries",
+    "title": "두 경계의 정확한 판정",
+    "verification": true
+  },
+  {
+    "description": "표준편차 3m인 시간 상관 GPS 오차가 경계 판정에 미치는 영향을 확인합니다.",
+    "frames": 7,
+    "id": "boundary-noise",
+    "title": "경계 근처의 GPS 오차",
+    "verification": true
+  },
+  {
+    "description": "고정 시험점 9개로 1km 위치 공개, 100m 긴급 진입, 이탈과 재진입을 검증합니다.",
+    "frames": 9,
+    "id": "step-test",
+    "title": "급변 입력 · 경보 전환 검증",
+    "verification": true
+  },
+  {
+    "description": "차량이 선릉 일대에서 테헤란로 방면으로 이동하는 동안, 대기 중인 피해자와 1km 이상 떨어져 있습니다.",
+    "frames": 17,
+    "id": "outside",
+    "title": "선릉 일대 통과 · 1km 밖"
+  },
+  {
+    "description": "두 위치를 같은 양만큼 이동시켜 급변 입력과 상대 거리를 맞춘다.",
+    "frames": 9,
+    "id": "moving-victim",
+    "title": "원점 밖에서 이동하는 피해자",
+    "verification": true
+  }
+]
